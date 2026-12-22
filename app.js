@@ -21,12 +21,12 @@ const seed = () => ({
     title: 'Unit 3 vocabulary check',
     due: 'Thursday',
     items: [
-      { id: 'i1', term: 'informed consent', gloss: 'agreement given after the options are understood' },
-      { id: 'i2', term: 'confidentiality', gloss: 'what is said here does not leave the room' },
-      { id: 'i3', term: 'conflict of interest', gloss: 'a reason the interpreter should step back' },
-      { id: 'i4', term: 'sight translation', gloss: 'reading a short document aloud in sign, on the spot' },
-      { id: 'i5', term: 'advocacy vs. allyship', gloss: 'when the role changes and who decides' },
-      { id: 'i6', term: 'role boundary', gloss: 'the line the interpreter keeps' }
+      { id: 'i1', term: 'informed consent', gloss: 'agreement given after the options are understood', refUrl: 'demo/sample-clip.mp4', refName: 'sample reference (placeholder)' },
+      { id: 'i2', term: 'confidentiality', gloss: 'what is said here does not leave the room', refUrl: 'demo/sample-clip.mp4', refName: 'sample reference (placeholder)' },
+      { id: 'i3', term: 'conflict of interest', gloss: 'a reason the interpreter should step back', refUrl: 'demo/sample-clip.mp4', refName: 'sample reference (placeholder)' },
+      { id: 'i4', term: 'sight translation', gloss: 'reading a short document aloud in sign, on the spot', refUrl: 'demo/sample-clip.mp4', refName: 'sample reference (placeholder)' },
+      { id: 'i5', term: 'advocacy vs. allyship', gloss: 'when the role changes and who decides', refUrl: 'demo/sample-clip.mp4', refName: 'sample reference (placeholder)' },
+      { id: 'i6', term: 'role boundary', gloss: 'the line the interpreter keeps', refUrl: 'demo/sample-clip.mp4', refName: 'sample reference (placeholder)' }
     ]
   },
   submissions: {}
