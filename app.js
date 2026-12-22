@@ -111,7 +111,8 @@ function renderTeacher() {
         ${items.map(i => {
           const waiting = c.students.filter(st => { const s = sub(st.id, i.id); return s && s.status === 'submitted'; }).length;
           const done = c.students.filter(st => { const s = sub(st.id, i.id); return s && s.status === 'reviewed'; }).length;
-          return `<li><div><div class="term">${esc(i.term)}</div><div class="gloss">${esc(i.gloss)}</div></div>
+          const ref = i.refUrl ? `<div class="note">Reference clip: ${esc(i.refName || 'attached')}</div>` : `<div class="note"><input type="file" accept="video/*" id="rf-${i.id}" style="display:none"><button class="ghost" data-ref="${i.id}" style="padding:4px 8px;font-size:13px">Attach reference</button></div>`;
+          return `<li><div><div class="term">${esc(i.term)}</div><div class="gloss">${esc(i.gloss)}</div>${ref}</div>
             <div class="right"><span class="pill submitted">${waiting} in review</span><span class="pill reviewed">${done} reviewed</span></div></li>`;
         }).join('')}
       </ul>
@@ -145,6 +146,19 @@ function renderTeacher() {
     </section>
   </div>`;
 
+  document.querySelectorAll('[data-ref]').forEach(b => b.addEventListener('click', () => {
+    const el = document.getElementById('rf-' + b.dataset.ref);
+    if (el) el.click();
+  }));
+  l.items.forEach(i => {
+    const f = document.getElementById('rf-' + i.id);
+    if (!f) return;
+    f.addEventListener('change', () => {
+      const file = f.files[0]; if (!file) return;
+      i.refUrl = URL.createObjectURL(file); i.refName = file.name;
+      save(); toast('Reference clip attached to ' + i.term); render();
+    });
+  });
   const g = document.getElementById('g');
   g.addEventListener('input', e => { glossaryFilter = e.target.value; renderTeacher(); document.getElementById('g').focus(); });
   document.getElementById('addTerm').addEventListener('click', () => {
@@ -177,12 +191,13 @@ function renderStudent() {
         const checked = s && s.rubric && s.rubric.length ? `<br><br><b>Checked</b>${esc(s.rubric.join(', '))}` : '';
         const fb = s && s.status === 'reviewed' ? `<div class="feedback"><b>What the signer saw</b>${esc(s.confirmed)}${s.feedback ? '<br><br><b>One thing to fix</b>' + esc(s.feedback) : ''}${checked}${who ? '<br><br><b>Reviewed by</b>' + who : ''}</div>` : '';
         const clip = s && s.clipUrl ? `<div class="clip"><video src="${s.clipUrl}" controls muted></video><span>${esc(s.clipName)}</span></div>` : '';
+        const refc = i.refUrl ? `<div class="clip"><video src="${i.refUrl}" controls muted></video><span>Reference for ${esc(i.term)}</span></div>` : '';
         return `<li style="flex-direction:column;align-items:stretch">
           <div style="display:flex;gap:12px;align-items:flex-start">
             <div><div class="term">${esc(i.term)}</div><div class="gloss">${esc(i.gloss)}</div></div>
             <div class="right"><span class="pill ${cls}">${label}</span></div>
           </div>
-          ${fb}${clip}
+          ${fb}${clip}${refc}
           ${s && s.status === 'submitted' ? '<div class="note">Waiting on the signer.</div>' : `
           <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
             <input type="file" accept="video/*" id="f-${i.id}" style="display:none">
@@ -233,7 +248,10 @@ function renderSigner() {
             <b>${esc(st.name)}</b><span class="pill submitted">${esc(i.term)}</span>
             <span class="note right">${esc(s.clipName || 'clip')}</span>
           </div>
-          ${s.clipUrl ? `<div class="clip" style="margin-top:10px"><video src="${s.clipUrl}" controls></video></div>` : '<div class="note" style="margin-top:8px">No playable clip in this browser session.</div>'}
+          <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:10px">
+            <div><div class="note">Student</div>${s.clipUrl ? `<video src="${s.clipUrl}" controls muted style="max-width:240px;border-radius:8px"></video>` : '<div class="note">No playable clip in this session.</div>'}</div>
+            <div><div class="note">Reference</div>${i.refUrl ? `<video src="${i.refUrl}" controls muted style="max-width:240px;border-radius:8px"></video>` : '<div class="note">No reference clip for this term.</div>'}</div>
+          </div>
           <label class="field">What they signed</label>
           <textarea id="d-${n}" placeholder="Write the gloss in plain English, as you would say it back to them."></textarea>
           <label class="field">One thing to fix (optional)</label>
