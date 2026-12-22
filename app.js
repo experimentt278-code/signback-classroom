@@ -128,6 +128,15 @@ function renderTeacher() {
           <tbody>${rows}</tbody>
         </table>
       </div>
+      <h3>Needs reteaching</h3>
+      ${(() => {
+        const rows = l.items.map(i => {
+          const flagged = c.students.filter(st => { const x = sub(st.id, i.id); return x && x.status === 'reviewed' && x.needsWork; }).length;
+          return { term: i.term, flagged };
+        }).filter(r => r.flagged > 0).sort((a, b) => b.flagged - a.flagged);
+        if (!rows.length) return '<p class="note">No term has been sent back yet. Once a signer marks work to redo, the term shows up here.</p>';
+        return '<ul class="items">' + rows.map(r => `<li><div><div class="term">${esc(r.term)}</div><div class="gloss">${r.flagged} student${r.flagged > 1 ? 's' : ''} sent back on this term</div></div><div class="right"><span class="pill needs">reteach</span></div></li>`).join('') + '</ul>';
+      })()}
       <h3>Next step</h3>
       <p class="note">${Object.values(state.submissions).filter(s => s.status === 'submitted').length} clips are waiting on the signer. Nothing here is auto-graded.</p>
     </section>
@@ -173,7 +182,7 @@ function renderStudent() {
           <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
             <input type="file" accept="video/*" id="f-${i.id}" style="display:none">
             <button class="ghost" data-pick="${i.id}">Attach a clip</button>
-            <span class="note" id="n-${i.id}">${s ? 'Replace the clip' : 'No clip yet'}</span>
+            <span class="note" id="n-${i.id}">${s ? (s.needsWork ? 'Sign it again and resubmit' : 'Replace the clip') : 'No clip yet'}</span>
           </div>`}
         </li>`;
       }).join('')}
@@ -188,7 +197,8 @@ function renderStudent() {
     f.addEventListener('change', () => {
       const file = f.files[0]; if (!file) return;
       const url = URL.createObjectURL(file);
-      state.submissions[key(st.id, i.id)] = { clipName: file.name, clipUrl: url, submittedAt: new Date().toISOString(), status: 'submitted' };
+      const prev = state.submissions[key(st.id, i.id)];
+      state.submissions[key(st.id, i.id)] = { clipName: file.name, clipUrl: url, submittedAt: new Date().toISOString(), status: 'submitted', rounds: prev && prev.status === 'reviewed' ? (prev.rounds || 0) + 1 : 0 };
       save(); toast('Clip submitted for review'); render();
     });
   });
@@ -237,6 +247,7 @@ function renderSigner() {
           <div style="display:flex;gap:10px"><b>${esc(st.name)}</b><span class="note">${esc(i.term)}</span>
           <span class="pill ${s.needsWork ? 'needs' : 'reviewed'} right">${s.needsWork ? 'needs work' : 'reviewed'}</span></div>
           <div class="gloss">${esc(s.confirmed)}</div>
+          ${s.rounds ? `<div class="note">Resubmitted ${s.rounds} time${s.rounds > 1 ? 's' : ''}</div>` : ''}
           ${s.feedback ? `<div class="note">Fix: ${esc(s.feedback)}</div>` : ''}
         </li>`).join('')}</ul>` : '<p class="note">Nothing reviewed yet.</p>'}
       <h3>Demo</h3>
