@@ -10,7 +10,7 @@ Built for the Agora Edtech Sprint (VisionTech), December 2026.
 
 SignBack, built earlier in December for the Sign-Speak IRIS 5 hackathon, is a signer-review tool: it takes a short ASL clip, produces a draft in English, renders the draft back into signing so the signer can check what the machine believes they said, and only hands on a confirmed line. Its consent gate and its review-before-publish step are the foundation of this product, and the disclosure is deliberate: this entry reuses that work rather than pretending to start from nothing.
 
-What is new in this repository: the classroom workflow (teacher lesson, per-item student submissions, item-level feedback, progress for the teacher), the three-role interface, the glossary and the progress view.
+What is new in this repository: the classroom workflow (teacher lesson, per-item student submissions, item-level feedback, progress for the teacher), the three-role interface, the glossary, the progress view, a named reviewer with a four-point rubric, a review-to-resubmission loop, the "needs reteaching" ranking, and a reference clip per term shown beside the student's clip while the signer works.
 
 ## What it deliberately does not do
 
