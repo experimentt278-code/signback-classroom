@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SignBack Classroom — signed practice with a human review step</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">SignBack Classroom<small>Signed practice, reviewed by a qualified signer</small></div>
+  <nav class="roles" id="roles" aria-label="Choose a view">
+    <button data-view="teacher" aria-pressed="true">Teacher</button>
+    <button data-view="student" aria-pressed="false">Student</button>
+    <button data-view="signer" aria-pressed="false">Signer</button>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" id="hero"></section>
+  <div id="app"></div>
+</main>
+
+<footer>
+  <p>Prototype built for the Agora Edtech Sprint, December 2026. Clips stay in this browser; nothing is uploaded to a server. SignBack Classroom builds on SignBack, the signer-review tool we built earlier this month: the consent gate and the review step come from it, the classroom workflow is new.</p>
+</footer>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
