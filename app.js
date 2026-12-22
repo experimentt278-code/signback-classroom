@@ -32,6 +32,9 @@ const seed = () => ({
   submissions: {}
 });
 
+const REVIEWER = { name: 'J. Rivera', credential: 'Certified ASL interpreter, 9 years' };
+const RUBRIC = ['handshape', 'movement', 'non-manual markers', 'whole phrase signed'];
+
 let state = load();
 let view = (location.hash || '').replace('#', '') || 'teacher';
 if (!['teacher','student','signer'].includes(view)) view = 'teacher';
@@ -170,7 +173,9 @@ function renderStudent() {
         const s = sub(st.id, i.id);
         const cls = !s ? 'todo' : s.status === 'submitted' ? 'submitted' : (s.needsWork ? 'needs' : 'reviewed');
         const label = !s ? 'not started' : s.status === 'submitted' ? 'in review' : (s.needsWork ? 'needs work' : 'reviewed');
-        const fb = s && s.status === 'reviewed' ? `<div class="feedback"><b>What the signer saw</b>${esc(s.confirmed)}${s.feedback ? '<br><br><b>One thing to fix</b>' + esc(s.feedback) : ''}</div>` : '';
+        const who = s && s.reviewedBy ? `${esc(s.reviewedBy)}${s.reviewerCredential ? ', ' + esc(s.reviewerCredential) : ''}` : '';
+        const checked = s && s.rubric && s.rubric.length ? `<br><br><b>Checked</b>${esc(s.rubric.join(', '))}` : '';
+        const fb = s && s.status === 'reviewed' ? `<div class="feedback"><b>What the signer saw</b>${esc(s.confirmed)}${s.feedback ? '<br><br><b>One thing to fix</b>' + esc(s.feedback) : ''}${checked}${who ? '<br><br><b>Reviewed by</b>' + who : ''}</div>` : '';
         const clip = s && s.clipUrl ? `<div class="clip"><video src="${s.clipUrl}" controls muted></video><span>${esc(s.clipName)}</span></div>` : '';
         return `<li style="flex-direction:column;align-items:stretch">
           <div style="display:flex;gap:12px;align-items:flex-start">
@@ -221,7 +226,7 @@ function renderSigner() {
   <div class="grid">
     <section class="card">
       <h2>Waiting for you (${queue.length})</h2>
-      <p class="sub">Watch the clip, then write what the student actually signed.</p>
+      <p class="sub">Signed in as ${esc(REVIEWER.name)}, ${esc(REVIEWER.credential)}. Watch the clip, then write what the student actually signed.</p>
       ${queue.length ? queue.map(({ st, i, s }, n) => `
         <div style="border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px">
           <div style="display:flex;gap:12px;align-items:center">
@@ -233,6 +238,10 @@ function renderSigner() {
           <textarea id="d-${n}" placeholder="Write the gloss in plain English, as you would say it back to them."></textarea>
           <label class="field">One thing to fix (optional)</label>
           <input id="fb-${n}" type="text" placeholder="e.g. keep the non-manual marker through the whole phrase">
+          <label class="field">What you checked</label>
+          <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:14px">
+            ${RUBRIC.map((r, k) => `<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="rb-${n}-${k}" checked> ${esc(r)}</label>`).join('')}
+          </div>
           <p style="margin-top:10px;display:flex;gap:8px">
             <button class="act" data-ok="${n}">Confirm as written</button>
             <button class="ghost" data-needs="${n}">Mark needs work</button>
@@ -263,7 +272,8 @@ function renderSigner() {
       const s = sub(st.id, i.id);
       s.status = 'reviewed'; s.confirmed = d; s.needsWork = needsWork;
       s.feedback = document.getElementById('fb-' + n).value.trim();
-      s.reviewedBy = 'Signer'; s.reviewedAt = new Date().toISOString();
+      s.reviewedBy = REVIEWER.name; s.reviewerCredential = REVIEWER.credential; s.reviewedAt = new Date().toISOString();
+      s.rubric = RUBRIC.filter((r, k) => { const el = document.getElementById(`rb-${n}-${k}`); return el && el.checked; });
       save(); toast(needsWork ? 'Sent back with a note' : 'Confirmed'); render();
     };
     document.querySelector(`[data-ok="${n}"]`).addEventListener('click', () => commit(false));
