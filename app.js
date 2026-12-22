@@ -182,7 +182,7 @@ function renderStudent() {
             <div><div class="term">${esc(i.term)}</div><div class="gloss">${esc(i.gloss)}</div></div>
             <div class="right"><span class="pill ${cls}">${label}</span></div>
           </div>
-          ${clip}${fb}
+          ${fb}${clip}
           ${s && s.status === 'submitted' ? '<div class="note">Waiting on the signer.</div>' : `
           <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
             <input type="file" accept="video/*" id="f-${i.id}" style="display:none">
@@ -304,3 +304,44 @@ document.getElementById('roles').addEventListener('click', e => {
 });
 
 render();
+
+/* ---------- reel mode: a scripted 70-second run of the real interface ----------
+   Used to record the demo video. Same code paths as a human clicking, no mocks. */
+function startReel() {
+  document.body.classList.add('reel');
+  const bar = document.createElement('div');
+  bar.id = 'caption';
+  bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;background:#0b1a22;color:#fff;padding:16px 24px;font-size:19px;line-height:1.35;min-height:64px;z-index:50';
+  document.body.appendChild(bar);
+  const cap = t => { bar.textContent = t; };
+  const setView = v => { view = v; document.querySelectorAll('#roles button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.view === v))); render(); };
+  const submit = (sid, iid, name, rounds) => {
+    state.submissions[sid + ':' + iid] = { clipName: name, clipUrl: 'demo/sample-clip.mp4', submittedAt: new Date().toISOString(), status: 'submitted', rounds: rounds || 0 };
+    save(); render();
+  };
+  const review = (sid, iid, text, fix, needs) => {
+    const s = state.submissions[sid + ':' + iid];
+    s.status = 'reviewed'; s.confirmed = text; s.feedback = fix; s.needsWork = !!needs;
+    s.reviewedBy = REVIEWER.name; s.reviewerCredential = REVIEWER.credential;
+    s.rubric = ['handshape', 'movement', 'non-manual markers'];
+    s.reviewedAt = new Date().toISOString();
+    save(); render();
+  };
+  const steps = [
+    [0, () => { setView('teacher'); cap('Ms. Alvarez teaches interpreting. Unit 3: six terms, three students.'); }],
+    [7, () => cap('Each student signs one clip per term. Nothing here is graded by a machine.')],
+    [12, () => { setView('student'); cap('Amira signs “informed consent” and attaches the clip.'); }],
+    [17, () => { submit('s1', 'i1', 'amira-consent.mp4', 0); cap('Submitted. It goes to a signer, not to an automatic score.'); }],
+    [23, () => { setView('signer'); cap('J. Rivera, a certified interpreter, watches it and writes what Amira actually signed.'); }],
+    [30, () => { review('s1', 'i1', 'Agreement given after the options are explained and understood.', 'Keep the head nod through the second half of the phrase.', true); cap('Sent back with one thing to fix. The signer’s words are the only feedback.'); }],
+    [36, () => { setView('student'); cap('Amira sees the gloss, the fix, and what was checked.'); }],
+    [42, () => { submit('s1', 'i1', 'amira-consent-take2.mp4', 1); cap('She signs it again and resubmits.'); }],
+    [47, () => { setView('signer'); cap('The same signer confirms the second take.'); }],
+    [51, () => { review('s1', 'i1', 'Agreement given after the options are explained and understood.', '', false); cap('Confirmed.'); }],
+    [56, () => { setView('teacher'); cap('Now the teacher can see which term needs reteaching, not just who submitted.'); }],
+    [64, () => { document.body.innerHTML = '<div style="height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;font-family:inherit;padding:40px;text-align:center"><div style="font-size:34px;font-weight:700">SignBack Classroom</div><div style="font-size:19px;color:#5d6b78;max-width:640px">Practice signing. Get human feedback. Know what to teach next.</div><div style="font-size:16px;color:#0f6d5c">experimentt278-code.github.io/signback-classroom</div><div style="font-size:14px;color:#5d6b78;max-width:640px">Prototype for the Agora Edtech Sprint. Builds on SignBack’s consent gate and signer review. No automatic sign recognition.</div></div>'; }]
+  ];
+  steps.forEach(([at, fn]) => setTimeout(fn, at * 1000));
+}
+
+if (/reel=1/.test(location.search)) startReel();
