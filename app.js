@@ -363,3 +363,64 @@ function startReel() {
 }
 
 if (/reel=1/.test(location.search)) startReel();
+
+/* ---------- reel mode 2: a two-and-a-half-minute cut for events that want 2-3 minutes.
+   Same code paths as a human clicking, no mocks. Subtitles are the caption bar, no voiceover. */
+function startReel2() {
+  document.body.classList.add('reel');
+  const bar = document.createElement('div');
+  bar.id = 'caption';
+  bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;background:#0b1a22;color:#fff;padding:14px 24px;font-size:19px;line-height:1.35;min-height:60px;z-index:50';
+  document.body.appendChild(bar);
+  const cap = t => { bar.textContent = t; };
+  const setView = v => { view = v; document.querySelectorAll('#roles button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.view === v))); render(); };
+  const submit = (sid, iid, name, rounds) => {
+    state.submissions[sid + ':' + iid] = { clipName: name, clipUrl: 'demo/sample-clip.mp4', submittedAt: new Date().toISOString(), status: 'submitted', rounds: rounds || 0 };
+    save(); render();
+  };
+  const review = (sid, iid, text, fix, needs) => {
+    const s = state.submissions[sid + ':' + iid];
+    s.status = 'reviewed'; s.confirmed = text; s.feedback = fix; s.needsWork = !!needs;
+    s.reviewedBy = REVIEWER.name; s.reviewerCredential = REVIEWER.credential;
+    s.rubric = ['handshape', 'movement', 'non-manual markers'];
+    s.reviewedAt = new Date().toISOString();
+    save(); render();
+  };
+  const card = (html) => {
+    const d = document.createElement('div');
+    d.id = 'card';
+    d.style.cssText = 'position:fixed;inset:0;background:#0b1a22;color:#fff;z-index:60;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;padding:56px;text-align:center;font-family:inherit';
+    d.innerHTML = html;
+    document.body.appendChild(d);
+  };
+  const uncard = () => { const d = document.getElementById('card'); if (d) d.remove(); };
+  card('<div style="font-size:15px;letter-spacing:.16em;color:#7fd6bf">SIGNBACK CLASSROOM</div>' +
+       '<div style="font-size:40px;font-weight:700;max-width:900px;line-height:1.2">A teacher who does not sign cannot judge a signed answer.</div>' +
+       '<div style="font-size:22px;color:#c9d6dd;max-width:820px;line-height:1.45">So the student gets a grade and no correction. The feedback that actually improves signing arrives late, or not at all.</div>');
+  const steps = [
+    [13, () => { uncard(); setView('teacher'); cap('Ms. Alvarez teaches interpreting. Unit 3: six terms, three students.'); }],
+    [22, () => cap('Each student signs one clip per term. Nothing here is graded by a machine.')],
+    [32, () => cap('A term can carry a reference clip, so the reviewer compares against the same sign the class was taught.')],
+    [38, () => cap('The lesson and the queue are seeded for this recording. Every click after this is the real app.')],
+    [44, () => { setView('student'); cap('Amira signs “informed consent” and attaches her clip.'); }],
+    [52, () => { submit('s1', 'i1', 'amira-consent.mp4', 0); cap('Submitted. It goes to a signer, not to an automatic score.'); }],
+    [60, () => { setView('signer'); cap('J. Rivera, a certified ASL interpreter, watches it with the reference clip beside it.'); }],
+    [72, () => { review('s1', 'i1', 'Agreement given after the options are explained and understood.', 'Keep the head nod through the second half of the phrase.', true); cap('Sent back with one specific thing to fix, and the rubric that was applied.'); }],
+    [82, () => { setView('student'); cap('Amira sees the confirmed gloss, the fix, and who checked it.'); }],
+    [94, () => { submit('s1', 'i1', 'amira-consent-take2.mp4', 1); cap('She signs it again and resubmits. The resubmission is counted.'); }],
+    [102, () => { setView('signer'); cap('The same signer confirms the second take.'); }],
+    [110, () => { review('s1', 'i1', 'Agreement given after the options are explained and understood.', '', false); cap('Confirmed. Only a confirmed gloss counts as done.'); }],
+    [112, () => { submit('s2', 'i1', 'yusuf-consent.mp4', 0); review('s2', 'i1', 'Consent given.', 'The nod comes late: start it with the first sign.', true); cap('A second student is sent back on the same term.'); }],
+    [118, () => { setView('teacher'); cap('Now the teacher sees which term needs reteaching, not just who submitted.');
+      setTimeout(() => { const h = [...document.querySelectorAll('h3')].find(x => /reteach/i.test(x.textContent)); if (h) h.scrollIntoView({ block: 'center' }); }, 700); }],
+    [128, () => { card('<div style="font-size:15px;letter-spacing:.16em;color:#7fd6bf">WHAT THIS DOES NOT PROVE</div>' +
+      '<div style="font-size:24px;color:#e8eef1;max-width:900px;line-height:1.5;text-align:left">No student cohort has used it yet.<br>No measured learning gain exists.<br>It is derived from SignBack, a signer-confirmed caption tool built for the Sign-Speak IRIS 5 hackathon.<br>Clips live in the browser only: no server, no automatic sign recognition.</div>'); }],
+    [146, () => { card('<div style="font-size:34px;font-weight:700">SignBack Classroom</div>' +
+      '<div style="font-size:20px;color:#c9d6dd;max-width:760px">Practice signing. Get human feedback. Know what to teach next.</div>' +
+      '<div style="font-size:17px;color:#7fd6bf">experimentt278-code.github.io/signback-classroom</div>'); }]
+  ];
+  const S = 0.7; /* recorded at 0.7x wall time, slowed back to 1x in ffmpeg */
+  steps.forEach(([at, fn]) => setTimeout(fn, at * 1000 * S));
+}
+if (/reel=2/.test(location.search)) startReel2();
+
